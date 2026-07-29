@@ -1,7 +1,10 @@
-FROM nginxinc/nginx-unprivileged:1.27-alpine
+FROM scratch
 
-COPY --chown=nginx:nginx outputs/index.html /usr/share/nginx/html/index.html
+COPY bin/static-server /static-server
+COPY outputs/index.html /public/index.html
 
 EXPOSE 8080
 
-USER nginx
+USER 65532:65532
+
+ENTRYPOINT ["/static-server"]

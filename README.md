@@ -23,6 +23,8 @@ python3 -m http.server 8080
 ## Docker
 
 ```bash
+mkdir -p bin
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o bin/static-server ./server
 docker build -t yijing-divination .
 docker run --rm -p 8080:8080 yijing-divination
 ```

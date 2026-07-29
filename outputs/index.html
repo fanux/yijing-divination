@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>易经排卦</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17201d;
+      --muted: #66706b;
+      --line: #d8dedb;
+      --paper: #f5f3ec;
+      --panel: #fffefa;
+      --vermilion: #bf3b2e;
+      --vermilion-soft: #f8e8e3;
+      --gold: #a47b32;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        linear-gradient(rgba(79, 71, 52, .035) 1px, transparent 1px),
+        var(--paper);
+      background-size: 100% 32px;
+      font-family: "Songti SC", "Noto Serif CJK SC", "STSong", serif;
+    }
+
+    button { font: inherit; }
+
+    .shell {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 40px 0 52px;
+    }
+
+    header {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid #c9cec9;
+    }
+
+    h1 { margin: 0; font-size: clamp(28px, 4vw, 42px); font-weight: 500; letter-spacing: 0; }
+    .seal { color: var(--vermilion); font-size: 14px; writing-mode: vertical-rl; border: 1px solid currentColor; padding: 7px 5px; }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(420px, .92fr) minmax(470px, 1.08fr);
+      gap: 54px;
+      padding-top: 38px;
+    }
+
+    .section-label { margin: 0 0 18px; color: var(--muted); font-family: system-ui, sans-serif; font-size: 12px; letter-spacing: 0; }
+
+    .coin-grid { display: grid; gap: 10px; }
+    .coin-row {
+      display: grid;
+      grid-template-columns: 62px repeat(3, minmax(72px, 1fr)) 52px;
+      align-items: center;
+      gap: 9px;
+      min-height: 54px;
+    }
+
+    .line-label { color: #4e5752; font-size: 15px; }
+    .line-label small { display: block; margin-top: 2px; color: #929994; font-family: system-ui, sans-serif; font-size: 10px; }
+
+    .coin {
+      height: 46px;
+      border: 1px solid #bbc3be;
+      border-radius: 4px;
+      color: #555f59;
+      background: rgba(255, 255, 252, .7);
+      cursor: pointer;
+      transition: background .15s, border-color .15s, color .15s, transform .1s;
+    }
+    .coin:hover { border-color: var(--vermilion); }
+    .coin:active { transform: translateY(1px); }
+    .coin[data-side="yang"] { color: #fff; border-color: var(--vermilion); background: var(--vermilion); }
+    .sum { color: #777f7b; font-family: system-ui, sans-serif; font-size: 12px; text-align: right; }
+    .sum.changing { color: var(--vermilion); font-weight: 650; }
+
+    .actions { display: flex; gap: 10px; margin: 24px 0 0 71px; }
+    .cast, .reset {
+      height: 46px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .cast { flex: 1; border: 1px solid var(--ink); color: #fff; background: var(--ink); font-size: 17px; }
+    .reset { width: 70px; border: 1px solid #bbc3be; color: var(--muted); background: transparent; font-family: system-ui, sans-serif; font-size: 13px; }
+
+    .results { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; }
+    .hex-card { min-width: 0; }
+    .hex-title { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+    .hex-title span { color: var(--muted); font-size: 13px; }
+    .hex-title strong { font-size: 21px; font-weight: 500; }
+    .hexagram { display: grid; gap: 14px; padding: 24px 0 22px; }
+    .yao-row { display: grid; grid-template-columns: 28px 1fr 32px; align-items: center; gap: 8px; height: 24px; }
+    .yao-pos { color: #9aa09c; font-family: system-ui, sans-serif; font-size: 10px; text-align: right; }
+    .yao { display: flex; align-items: center; gap: 13%; width: 100%; height: 16px; }
+    .stroke { display: block; height: 8px; border-radius: 1px; background: var(--ink); }
+    .yao.yang .stroke { width: 100%; }
+    .yao.yin .stroke { width: 43.5%; }
+    .yao.changing .stroke { background: var(--vermilion); }
+    .change-mark { color: var(--vermilion); font-size: 12px; font-weight: 600; }
+    .trigrams { display: flex; justify-content: space-between; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; font-size: 13px; }
+
+    .empty-change { display: none; color: var(--muted); font-family: system-ui, sans-serif; font-size: 12px; margin-top: 8px; }
+    .no-change .empty-change { display: block; }
+    .no-change .hexagram, .no-change .trigrams { opacity: .48; }
+
+    @media (max-width: 900px) {
+      .shell { width: min(680px, calc(100% - 24px)); padding-top: 24px; }
+      main { grid-template-columns: 1fr; gap: 42px; padding-top: 28px; }
+    }
+
+    @media (max-width: 520px) {
+      .coin-row { grid-template-columns: 48px repeat(3, 1fr) 38px; gap: 6px; }
+      .coin { height: 43px; }
+      .actions { margin-left: 54px; }
+      .results { gap: 18px; }
+      .hex-title { display: block; }
+      .hex-title strong { display: block; margin-top: 4px; font-size: 18px; }
+      .yao-row { grid-template-columns: 18px 1fr 24px; gap: 5px; }
+      .yao { gap: 10%; }
+      .yao.yin .stroke { width: 45%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div>
+        <p class="section-label">三钱法 · 六爻自下而上</p>
+        <h1>易经排卦</h1>
+      </div>
+      <span class="seal">观变</span>
+    </header>
+
+    <main>
+      <section aria-labelledby="input-title">
+        <p class="section-label" id="input-title">硬币结果（阴 2 · 阳 3）</p>
+        <div class="coin-grid" id="coinGrid"></div>
+        <div class="actions">
+          <button class="cast" id="cast" type="button">排卦</button>
+          <button class="reset" id="reset" type="button">重置</button>
+        </div>
+      </section>
+
+      <section aria-label="排卦结果">
+        <p class="section-label">卦象</p>
+        <div class="results">
+          <article class="hex-card">
+            <div class="hex-title"><span>本卦</span><strong id="primaryName"></strong></div>
+            <div class="hexagram" id="primaryHex"></div>
+            <div class="trigrams" id="primaryTrigrams"></div>
+          </article>
+          <article class="hex-card" id="changedCard">
+            <div class="hex-title"><span>之卦</span><strong id="changedName"></strong></div>
+            <div class="hexagram" id="changedHex"></div>
+            <div class="trigrams" id="changedTrigrams"></div>
+            <div class="empty-change">此卦无变爻，之卦同本卦</div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const trigramNames = {
+      '111': '乾·天', '110': '兑·泽', '101': '离·火', '100': '震·雷',
+      '011': '巽·风', '010': '坎·水', '001': '艮·山', '000': '坤·地'
+    };
+
+    // 文王卦序；每个键按“初爻到上爻”排列。
+    const kingWenPatterns = [
+      '111111','000000','100010','010001','111010','010111','010000','000010',
+      '111011','110111','111000','000111','101111','111101','001000','000100',
+      '100110','011001','110000','000011','100101','101001','000001','100000',
+      '100111','111001','100001','011110','010010','101101','001110','011100',
+      '001111','111100','000101','101000','101011','110101','001010','010100',
+      '110001','100011','111110','011111','000110','011000','010110','011010',
+      '101110','011101','100100','001001','001011','110100','101100','001101',
+      '011011','110110','010011','110010','110011','001100','101010','010101'
+    ];
+    const hexagramNames = [
+      '乾为天','坤为地','水雷屯','山水蒙','水天需','天水讼','地水师','水地比',
+      '风天小畜','天泽履','地天泰','天地否','天火同人','火天大有','地山谦','雷地豫',
+      '泽雷随','山风蛊','地泽临','风地观','火雷噬嗑','山火贲','山地剥','地雷复',
+      '天雷无妄','山天大畜','山雷颐','泽风大过','坎为水','离为火','泽山咸','雷风恒',
+      '天山遁','雷天大壮','火地晋','地火明夷','风火家人','火泽睽','水山蹇','雷水解',
+      '山泽损','风雷益','泽天夬','天风姤','泽地萃','地风升','泽水困','水风井',
+      '泽火革','火风鼎','震为雷','艮为山','风山渐','雷泽归妹','雷火丰','火山旅',
+      '巽为风','兑为泽','风水涣','水泽节','风泽中孚','雷山小过','水火既济','火水未济'
+    ];
+    const hexagrams = new Map(kingWenPatterns.map((pattern, index) => [pattern, { number: index + 1, name: hexagramNames[index] }]));
+    const lineLabels = ['初爻','二爻','三爻','四爻','五爻','上爻'];
+    const state = Array.from({ length: 6 }, () => [2, 2, 2]);
+
+    const coinGrid = document.querySelector('#coinGrid');
+
+    function buildInputs() {
+      coinGrid.innerHTML = '';
+      for (let line = 5; line >= 0; line--) {
+        const row = document.createElement('div');
+        row.className = 'coin-row';
+        row.innerHTML = `<div class="line-label">${lineLabels[line]}<small>第 ${line + 1} 次</small></div>`;
+        state[line].forEach((value, coinIndex) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'coin';
+          button.dataset.side = value === 3 ? 'yang' : 'yin';
+          button.textContent = value === 3 ? '阳' : '阴';
+          button.setAttribute('aria-label', `${lineLabels[line]}第 ${coinIndex + 1} 枚硬币，当前为${button.textContent}`);
+          button.addEventListener('click', () => {
+            state[line][coinIndex] = state[line][coinIndex] === 2 ? 3 : 2;
+            buildInputs();
+          });
+          row.appendChild(button);
+        });
+        const total = state[line].reduce((sum, value) => sum + value, 0);
+        const sum = document.createElement('span');
+        sum.className = `sum ${total === 6 || total === 9 ? 'changing' : ''}`;
+        sum.textContent = total === 6 || total === 9 ? `${total} · 变` : String(total);
+        row.appendChild(sum);
+        coinGrid.appendChild(row);
+      }
+    }
+
+    function getReading() {
+      return state.map(coins => {
+        const total = coins.reduce((sum, value) => sum + value, 0);
+        return { total, yang: total === 7 || total === 9, changing: total === 6 || total === 9 };
+      });
+    }
+
+    function describe(pattern) {
+      const hex = hexagrams.get(pattern);
+      return { ...hex, lower: trigramNames[pattern.slice(0, 3)], upper: trigramNames[pattern.slice(3, 6)] };
+    }
+
+    function drawHex(container, lines, markChanges) {
+      container.innerHTML = '';
+      for (let index = 5; index >= 0; index--) {
+        const line = lines[index];
+        const row = document.createElement('div');
+        row.className = 'yao-row';
+        const changingClass = markChanges && line.changing ? ' changing' : '';
+        const strokes = line.yang
+          ? '<span class="stroke"></span>'
+          : '<span class="stroke"></span><span class="stroke"></span>';
+        row.innerHTML = `<span class="yao-pos">${index + 1}</span><div class="yao ${line.yang ? 'yang' : 'yin'}${changingClass}">${strokes}</div><span class="change-mark">${markChanges && line.changing ? '变' : ''}</span>`;
+        container.appendChild(row);
+      }
+    }
+
+    function render() {
+      const primaryLines = getReading();
+      const changedLines = primaryLines.map(line => ({ ...line, yang: line.changing ? !line.yang : line.yang }));
+      const primaryPattern = primaryLines.map(line => line.yang ? '1' : '0').join('');
+      const changedPattern = changedLines.map(line => line.yang ? '1' : '0').join('');
+      const primary = describe(primaryPattern);
+      const changed = describe(changedPattern);
+      const hasChanges = primaryLines.some(line => line.changing);
+
+      document.querySelector('#primaryName').textContent = `第${primary.number}卦 · ${primary.name}`;
+      document.querySelector('#changedName').textContent = `第${changed.number}卦 · ${changed.name}`;
+      document.querySelector('#primaryTrigrams').innerHTML = `<span>下卦 ${primary.lower}</span><span>上卦 ${primary.upper}</span>`;
+      document.querySelector('#changedTrigrams').innerHTML = `<span>下卦 ${changed.lower}</span><span>上卦 ${changed.upper}</span>`;
+      document.querySelector('#changedCard').classList.toggle('no-change', !hasChanges);
+      drawHex(document.querySelector('#primaryHex'), primaryLines, true);
+      drawHex(document.querySelector('#changedHex'), changedLines, false);
+    }
+
+    document.querySelector('#cast').addEventListener('click', render);
+    document.querySelector('#reset').addEventListener('click', () => {
+      state.forEach(coins => coins.fill(2));
+      buildInputs();
+      render();
+    });
+
+    buildInputs();
+    render();
+  </script>
+</body>
+</html>

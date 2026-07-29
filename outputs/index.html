@@ -217,7 +217,8 @@
       for (let line = 5; line >= 0; line--) {
         const row = document.createElement('div');
         row.className = 'coin-row';
-        const currentYang = state[line].reduce((sum, value) => sum + value, 0) >= 7;
+        const currentTotal = state[line].reduce((sum, value) => sum + value, 0);
+        const currentYang = currentTotal === 7 || currentTotal === 9;
         row.innerHTML = `<div class="line-label">${yaoName(line, currentYang)}<small>第 ${line + 1} 次</small></div>`;
         state[line].forEach((value, coinIndex) => {
           const button = document.createElement('button');

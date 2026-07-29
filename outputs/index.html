@@ -200,8 +200,15 @@
       '巽为风','兑为泽','风水涣','水泽节','风泽中孚','雷山小过','水火既济','火水未济'
     ];
     const hexagrams = new Map(kingWenPatterns.map((pattern, index) => [pattern, { number: index + 1, name: hexagramNames[index] }]));
-    const lineLabels = ['初爻','二爻','三爻','四爻','五爻','上爻'];
+    const linePositions = ['初', '二', '三', '四', '五', '上'];
     const state = Array.from({ length: 6 }, () => [2, 2, 2]);
+
+    function yaoName(index, yang) {
+      const position = linePositions[index];
+      if (index === 0) return `初${yang ? '九' : '六'}`;
+      if (index === 5) return `上${yang ? '九' : '六'}`;
+      return `${yang ? '九' : '六'}${position}`;
+    }
 
     const coinGrid = document.querySelector('#coinGrid');
 
@@ -210,14 +217,15 @@
       for (let line = 5; line >= 0; line--) {
         const row = document.createElement('div');
         row.className = 'coin-row';
-        row.innerHTML = `<div class="line-label">${lineLabels[line]}<small>第 ${line + 1} 次</small></div>`;
+        const currentYang = state[line].reduce((sum, value) => sum + value, 0) >= 7;
+        row.innerHTML = `<div class="line-label">${yaoName(line, currentYang)}<small>第 ${line + 1} 次</small></div>`;
         state[line].forEach((value, coinIndex) => {
           const button = document.createElement('button');
           button.type = 'button';
           button.className = 'coin';
           button.dataset.side = value === 3 ? 'yang' : 'yin';
           button.textContent = value === 3 ? '阳' : '阴';
-          button.setAttribute('aria-label', `${lineLabels[line]}第 ${coinIndex + 1} 枚硬币，当前为${button.textContent}`);
+          button.setAttribute('aria-label', `${yaoName(line, currentYang)}第 ${coinIndex + 1} 枚硬币，当前为${button.textContent}`);
           button.addEventListener('click', () => {
             state[line][coinIndex] = state[line][coinIndex] === 2 ? 3 : 2;
             buildInputs();
@@ -255,7 +263,7 @@
         const strokes = line.yang
           ? '<span class="stroke"></span>'
           : '<span class="stroke"></span><span class="stroke"></span>';
-        row.innerHTML = `<span class="yao-pos">${index + 1}</span><div class="yao ${line.yang ? 'yang' : 'yin'}${changingClass}">${strokes}</div><span class="change-mark">${markChanges && line.changing ? '变' : ''}</span>`;
+        row.innerHTML = `<span class="yao-pos">${yaoName(index, line.yang)}</span><div class="yao ${line.yang ? 'yang' : 'yin'}${changingClass}">${strokes}</div><span class="change-mark">${markChanges && line.changing ? '变' : ''}</span>`;
         container.appendChild(row);
       }
     }

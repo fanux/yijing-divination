@@ -86,15 +86,6 @@
     .sum { color: #777f7b; font-family: system-ui, sans-serif; font-size: 12px; text-align: right; }
     .sum.changing { color: var(--vermilion); font-weight: 650; }
 
-    .actions { display: flex; gap: 10px; margin: 24px 0 0 71px; }
-    .cast, .reset {
-      height: 46px;
-      border-radius: 4px;
-      cursor: pointer;
-    }
-    .cast { flex: 1; border: 1px solid var(--ink); color: #fff; background: var(--ink); font-size: 17px; }
-    .reset { width: 70px; border: 1px solid #bbc3be; color: var(--muted); background: transparent; font-family: system-ui, sans-serif; font-size: 13px; }
-
     .results { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; }
     .hex-card { min-width: 0; }
     .hex-title { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
@@ -123,7 +114,6 @@
     @media (max-width: 520px) {
       .coin-row { grid-template-columns: 48px repeat(3, 1fr) 38px; gap: 6px; }
       .coin { height: 43px; }
-      .actions { margin-left: 54px; }
       .results { gap: 18px; }
       .hex-title { display: block; }
       .hex-title strong { display: block; margin-top: 4px; font-size: 18px; }
@@ -147,10 +137,6 @@
       <section aria-labelledby="input-title">
         <p class="section-label" id="input-title">硬币结果（阴 2 · 阳 3）</p>
         <div class="coin-grid" id="coinGrid"></div>
-        <div class="actions">
-          <button class="cast" id="cast" type="button">排卦</button>
-          <button class="reset" id="reset" type="button">重置</button>
-        </div>
       </section>
 
       <section aria-label="排卦结果">
@@ -230,6 +216,7 @@
           button.addEventListener('click', () => {
             state[line][coinIndex] = state[line][coinIndex] === 2 ? 3 : 2;
             buildInputs();
+            render();
           });
           row.appendChild(button);
         });
@@ -286,13 +273,6 @@
       drawHex(document.querySelector('#primaryHex'), primaryLines, true);
       drawHex(document.querySelector('#changedHex'), changedLines, false);
     }
-
-    document.querySelector('#cast').addEventListener('click', render);
-    document.querySelector('#reset').addEventListener('click', () => {
-      state.forEach(coins => coins.fill(2));
-      buildInputs();
-      render();
-    });
 
     buildInputs();
     render();
